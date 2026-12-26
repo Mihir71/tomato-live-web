@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Account } from '../../api/account.ts';
-import { listOwnOrders, type OwnOrder, readRestaurant, type Restaurant } from '../../api/market.ts';
+import { type Answer, NEVER_STOP } from '../../api/client.ts';
+import { listOwnOrders } from '../../api/market.ts';
 import { sleep } from '../../api/sleep.ts';
 
 const FORGOTTEN_AFTER_MS = 10 * 60_000;
@@ -52,38 +53,43 @@ export function useRepeated(work: (signal: AbortSignal) => Promise<unknown>, eve
   }, [everyMs, isActive]);
 }
 
-// The orders of this customer, restaurant or rider. Null until the first answer.
-export function useOwnOrders(account: Account, isActive: boolean) {
-  const [orders, setOrders] = useState<OwnOrder[] | null>(null);
+// What the server answered last, asked again and again. Null until the first answer.
+export function useLive<T>(read: (signal: AbortSignal) => Promise<Answer<T>>, everyMs: number, isActive: boolean) {
+  const [data, setData] = useState<T | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
   const newestRead = useRef(0);
-  const readOrders = useCallback(
-    async (signal: AbortSignal) => {
-      const readNumber = ++newestRead.current;
-      const answer = await listOwnOrders(account, signal);
-      // An older answer can arrive after a newer one. It must not bring back an old status.
-      if (answer.ok && readNumber === newestRead.current) setOrders(answer.data.orders);
-    },
-    [account],
-  );
-  useRepeated(readOrders, READ_ORDERS_EVERY_MS, isActive);
-  return { orders, readOrders };
+  const readNow = async (signal: AbortSignal = NEVER_STOP) => {
+    const readNumber = ++newestRead.current;
+    const answer = await read(signal);
+    // An older answer can arrive after a newer one. It must not bring back an old state.
+    if (readNumber !== newestRead.current) return;
+    setHasFailed(!answer.ok);
+    if (answer.ok) setData(answer.data);
+  };
+  useRepeated(readNow, everyMs, isActive);
+  return { data, hasFailed, readNow };
 }
 
-// Name and place of the restaurants of these orders. Each restaurant is read once.
-export function useRestaurantsOf(orders: OwnOrder[] | null): Map<string, Restaurant> {
-  const [restaurants, setRestaurants] = useState(new Map<string, Restaurant>());
-  const missingId = orders?.find(({ restaurant_id }) => !restaurants.has(restaurant_id))?.restaurant_id;
-  useEffect(() => {
-    if (!missingId) return;
-    const leaving = new AbortController();
-    readRestaurant(missingId, leaving.signal).then(
-      (answer) => {
-        if (answer.ok) setRestaurants((known) => new Map(known).set(missingId, answer.data));
-      },
-      () => {},
-    );
-    return () => leaving.abort();
-    // `orders` is here too, so a failed request is repeated with the next answer.
-  }, [missingId, orders]);
-  return restaurants;
+// The orders of this customer, restaurant or rider.
+export function useOwnOrders(account: Account, isActive: boolean) {
+  const { data, hasFailed, readNow } = useLive((signal) => listOwnOrders(account, signal), READ_ORDERS_EVERY_MS, isActive);
+  return { orders: data?.orders ?? null, hasFailed, readOrders: readNow };
+}
+
+// For buttons that change something. While one change is on its way, further presses do nothing.
+export function useAction() {
+  const isRunning = useRef(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const run = async (change: () => Promise<Answer<unknown>>, afterwards: () => Promise<unknown> | void) => {
+    if (isRunning.current) return;
+    isRunning.current = true;
+    try {
+      const answer = await change();
+      setProblem(answer.ok ? null : `${answer.message}.`);
+      await afterwards();
+    } finally {
+      isRunning.current = false;
+    }
+  };
+  return { problem, run };
 }

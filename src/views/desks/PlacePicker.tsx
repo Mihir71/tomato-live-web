@@ -10,28 +10,31 @@ const around = ({ lat, lng }: Place): Place[] => [
   { lat: lat + AROUND_DEGREES, lng: lng + AROUND_DEGREES },
 ];
 
+const NOWHERE_ELSE: Place[] = [];
+
 type Props = {
   place: Place;
   pins: MapPin[];
   onPick: (place: Place) => void;
   // Without the buttons for cities, the place can only be moved on the map.
   hasCities?: boolean;
+  // More places that must be in the picture. Keep the same list while nothing changes, or the map moves each time.
+  alsoVisible?: Place[];
 };
 
 // Chooses a place with a click on the map. The buttons work without a map and without a mouse.
-export function PlacePicker({ place, pins, onPick, hasCities = false }: Props) {
+export function PlacePicker({ place, pins, onPick, hasCities = false, alsoVisible = NOWHERE_ELSE }: Props) {
   // The camera moves only after a button. After a click on the map, the place is in view anyway.
   const [centre, setCentre] = useState(place);
   const [problem, setProblem] = useState<string | null>(null);
-  const focus = useMemo(() => around(centre), [centre]);
+  const focus = useMemo(() => [...around(centre), ...alsoVisible], [centre, alsoVisible]);
 
   const jumpTo = (chosen: Place) => {
     setProblem(null);
-    setCentre(chosen);
+    setCentre({ ...chosen }); // a new object, so the map moves even if this is the same place again
     onPick(chosen);
   };
   const findOwnPosition = () => {
-    if (!('geolocation' in navigator)) return setProblem('This browser does not know where you are. Click on the map instead.');
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => jumpTo({ lat: coords.latitude, lng: coords.longitude }),
       () => setProblem('Your position is not available. Click on the map instead.'),
@@ -54,7 +57,7 @@ export function PlacePicker({ place, pins, onPick, hasCities = false }: Props) {
           pins={pins}
           focus={focus}
           onPick={onPick}
-          sketch={<p className="absolute inset-0 grid place-items-center p-6 text-center text-quiet">Loading the map</p>}
+          sketch={<p className="absolute inset-0 grid place-items-center p-6 text-center text-quiet">Loading the map. If it does not appear, this browser cannot show it.</p>}
         />
       </div>
     </div>

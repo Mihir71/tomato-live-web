@@ -4,7 +4,8 @@ import { CITIES, type Place } from '../../demo/cities.ts';
 import { PlacePicker } from '../desks/PlacePicker.tsx';
 import { PlacePin } from '../OrderMap.tsx';
 import { AccountFrame, TextLink, useForm } from './AccountFrame.tsx';
-import { EmailField, FormProblem, MIN_PASSWORD_LENGTH, NameField, PasswordField, SubmitButton } from './fields.tsx';
+import { Problem } from '../Problem.tsx';
+import { EmailField, MIN_PASSWORD_LENGTH, NameField, PasswordField, SubmitButton } from './fields.tsx';
 
 type SignUpRole = NewAccount['role'];
 
@@ -14,7 +15,7 @@ const ROLES: { role: SignUpRole; label: string; intro: string }[] = [
   { role: 'rider', label: 'I ride', intro: 'Go online, take the orders near you and deliver them.' },
 ];
 
-export function SignUpPage({ onLoggedIn }: { onLoggedIn: () => void }) {
+export function SignUpPage() {
   const [role, setRole] = useState<SignUpRole>('customer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,7 +24,7 @@ export function SignUpPage({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [nextStep, setNextStep] = useState<NextStep | null>(null);
 
   const createAccount = (): NewAccount => {
-    const login = { email: email.trim(), password };
+    const login = { email, password };
     if (role === 'customer') return { role, ...login };
     if (role === 'rider') return { role, ...login, name };
     return { role, ...login, name, location };
@@ -31,9 +32,9 @@ export function SignUpPage({ onLoggedIn }: { onLoggedIn: () => void }) {
   const { isSending, problem, submit } = useForm(
     () => signUp(createAccount()),
     async ({ next_step }) => {
-      const canEnter = next_step === 'log_in' && (await logIn(email.trim(), password)).ok;
-      if (canEnter) onLoggedIn();
-      else setNextStep(next_step);
+      // After a login, App shows the page of this person instead.
+      if (next_step === 'log_in') await logIn(email, password);
+      setNextStep(next_step);
     },
   );
 
@@ -71,7 +72,7 @@ export function SignUpPage({ onLoggedIn }: { onLoggedIn: () => void }) {
         )}
         <EmailField value={email} onChange={setEmail} />
         <PasswordField isNew value={password} onChange={setPassword} />
-        <FormProblem>{problem}</FormProblem>
+        <Problem>{problem}</Problem>
         <SubmitButton label="Sign up" isSending={isSending} />
       </form>
       <p className="mt-6">Already have an account? <TextLink to="#/login">Log in</TextLink></p>

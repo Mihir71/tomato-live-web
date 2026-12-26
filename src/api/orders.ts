@@ -1,11 +1,19 @@
 import type { BasketItem } from '../demo/basket.ts';
 import type { Place } from '../demo/cities.ts';
+import type { Speaker } from './call-log.ts';
 import { type Actor, type Answer, callApi, callApiPatiently } from './client.ts';
 import type { OrderStatus } from './follow-order.ts';
 
 // The requests that both the single order and rush hour need.
 
-export type NextStatus = Exclude<OrderStatus, 'PLACED' | 'CANCELLED'>;
+export type NextStatus = Exclude<OrderStatus, 'PLACED'>;
+const SPEAKERS: Record<NextStatus, Speaker> = {
+  ACCEPTED: 'Kitchen',
+  READY: 'Kitchen',
+  PICKED_UP: 'Rider',
+  DELIVERED: 'Rider',
+  CANCELLED: 'Account', // customers and kitchens can both cancel
+};
 type SavedOrder = { id: string; total: number; status: OrderStatus; rider_id: string | null };
 type NewOrder = { customer: Actor; restaurant: { id: string }; items: BasketItem[]; drop: Place; idempotencyKey: string };
 
@@ -34,7 +42,7 @@ export function readOrder(orderId: string, reader: Actor, signal: AbortSignal): 
 
 export async function setOrderStatus(orderId: string, status: NextStatus, actor: Actor, signal: AbortSignal): Promise<Answer<unknown>> {
   const answer = await callApiPatiently({
-    who: status === 'ACCEPTED' || status === 'READY' ? 'Kitchen' : 'Rider',
+    who: SPEAKERS[status],
     method: 'POST',
     path: `/api/orders/${orderId}/status`,
     token: actor.token,

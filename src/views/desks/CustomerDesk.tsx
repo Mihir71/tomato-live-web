@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { NEVER_STOP } from '../../api/client.ts';
 import { listRestaurants, type OwnOrder, type Restaurant } from '../../api/market.ts';
-import { type DeskProps, DeskTitle } from './Desk.tsx';
+import type { DeskProps } from './Desk.tsx';
+import { DeskTitle } from './DeskTitle.tsx';
 import { FollowOrder } from './FollowOrder.tsx';
 import { OrderForm } from './OrderForm.tsx';
 import { OrderTicket, SecondButton } from './OrderTicket.tsx';
-import { useOwnOrders, useRepeated, useRestaurantsOf } from './use-live.ts';
+import { useLive, useOwnOrders } from './use-live.ts';
 
 const READ_RESTAURANTS_EVERY_MS = 30_000;
 
@@ -20,32 +20,20 @@ const STATUS_WORDS: Record<OwnOrder['status'], string> = {
 
 // Choose a restaurant, order from its menu, and follow the order.
 export function CustomerDesk({ account, isActive }: DeskProps) {
-  const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
   const [chosen, setChosen] = useState<Restaurant | null>(null);
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
-  const isListVisible = !chosen && !openOrderId;
-  const { orders, readOrders } = useOwnOrders(account, isActive && isListVisible);
-  const restaurantsOfOrders = useRestaurantsOf(orders);
-
-  useRepeated(
-    async (signal) => {
-      const answer = await listRestaurants(signal);
-      if (answer.ok) setRestaurants(answer.data.restaurants);
-    },
-    READ_RESTAURANTS_EVERY_MS,
-    isActive && isListVisible,
-  );
+  const { orders, readOrders } = useOwnOrders(account, isActive);
+  const { data } = useLive(listRestaurants, READ_RESTAURANTS_EVERY_MS, isActive && !chosen);
+  const restaurants = data?.restaurants ?? null;
 
   const openOrder = orders?.find(({ id }) => id === openOrderId);
-  const openRestaurant = openOrder && restaurantsOfOrders.get(openOrder.restaurant_id);
-  if (openOrder && openRestaurant) {
+  if (openOrder) {
     return (
       <FollowOrder
         account={account}
         order={openOrder}
-        restaurant={openRestaurant}
         isActive={isActive}
-        onPaid={() => readOrders(NEVER_STOP)}
+        onChanged={readOrders}
         onLeave={() => setOpenOrderId(null)}
       />
     );
@@ -53,7 +41,7 @@ export function CustomerDesk({ account, isActive }: DeskProps) {
 
   if (chosen) {
     const showOrder = async (orderId: string) => {
-      await readOrders(NEVER_STOP);
+      await readOrders();
       setOpenOrderId(orderId);
       setChosen(null);
     };

@@ -13,6 +13,7 @@ export type OwnOrder = {
   total: number;
   paid: boolean;
   restaurant_id: string;
+  restaurant: Pick<Restaurant, 'name' | 'location'>;
   rider_id: string | null;
   items: (MenuItem & { quantity: number })[];
   drop: Place;
@@ -35,11 +36,6 @@ export function saveMenu(account: Account, menu: MenuItem[]): Promise<Answer<Res
 
 export function listOwnOrders(account: Account, signal: AbortSignal): Promise<Answer<{ orders: OwnOrder[] }>> {
   return callAs(account, { method: 'GET', path: '/api/orders', signal });
-}
-
-export function cancelOrder(account: Account, orderId: string): Promise<Answer<OwnOrder>> {
-  const body = { status: 'CANCELLED' };
-  return callAs(account, { method: 'POST', path: `/api/orders/${orderId}/status`, body, signal: NEVER_STOP });
 }
 
 export function listWaitingAccounts(account: Account, signal: AbortSignal): Promise<Answer<{ accounts: WaitingAccount[] }>> {

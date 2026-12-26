@@ -84,14 +84,6 @@ export function PasswordField({ value, onChange, isNew = false }: FieldProps & {
   );
 }
 
-export function FormProblem({ children }: { children: string | null }) {
-  return (
-    <p role="alert" className={children ? 'rounded-2xl bg-blush px-4 py-3 font-semibold text-tomato-deep' : 'sr-only'}>
-      {children}
-    </p>
-  );
-}
-
 export function SubmitButton({ label, isSending }: { label: string; isSending: boolean }) {
   return (
     <button type="submit" className="min-h-16 rounded-full bg-tomato px-6 text-xl font-bold text-white hover:bg-tomato-deep disabled:bg-tomato-deep" disabled={isSending}>

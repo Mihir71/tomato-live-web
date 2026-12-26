@@ -1,11 +1,15 @@
 import { type FormEvent, useState } from 'react';
 import type { Account } from '../../api/account.ts';
 import { type MenuItem, type Restaurant, saveMenu } from '../../api/market.ts';
-import { Problem } from './Desk.tsx';
+import { rupees } from '../rupees.ts';
+import { Problem } from '../Problem.tsx';
 import { SecondButton } from './OrderTicket.tsx';
 
-// The same as MAX_DISHES in the backend.
+// The same limits as in the backend.
 const MAX_DISHES = 50;
+const MAX_NAME_LENGTH = 200;
+const MIN_PRICE = 0.01;
+const MAX_PRICE = 10_000;
 
 // What is in the fields. A price is text while someone is typing it.
 type Line = { key: string; name: string; price: string };
@@ -21,17 +25,19 @@ export function MenuEditor({ account, menu, onSaved }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const changeLine = (key: string, changes: Partial<Line>) => {
-    setMessage(null);
-    setLines(lines.map((line) => (line.key === key ? { ...line, ...changes } : line)));
+  const changeLines = (changed: Line[]) => {
+    setMessage(null); // it was about the menu before this change
+    setLines(changed);
   };
+  const changeLine = (key: string, changes: Partial<Line>) =>
+    changeLines(lines.map((line) => (line.key === key ? { ...line, ...changes } : line)));
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     const answer = await saveMenu(account, lines.map(({ name, price }) => ({ name, price: Number(price) })));
     setMessage(answer.ok ? 'Saved. Customers see this menu now.' : null);
     if (answer.ok) setProblem(null);
-    else setProblem(answer.code === 'VALIDATION_ERROR' ? 'Every dish needs its own name and a price up to ₹10,000.' : `${answer.message}.`);
+    else setProblem(answer.code === 'VALIDATION_ERROR' ? `Every dish needs its own name and a price up to ${rupees(MAX_PRICE)}.` : `${answer.message}.`);
     if (answer.ok) onSaved(answer.data);
   };
 
@@ -46,7 +52,7 @@ export function MenuEditor({ account, menu, onSaved }: Props) {
               aria-label={`Name of dish ${index + 1}`}
               placeholder="Dish"
               required
-              maxLength={200}
+              maxLength={MAX_NAME_LENGTH}
               value={name}
               onChange={(event) => changeLine(key, { name: event.target.value })}
             />
@@ -55,20 +61,20 @@ export function MenuEditor({ account, menu, onSaved }: Props) {
               aria-label={`Price of dish ${index + 1} in rupees`}
               placeholder="₹"
               type="number"
-              min="0.01"
-              max="10000"
-              step="0.01"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={MIN_PRICE}
               required
               value={price}
               onChange={(event) => changeLine(key, { price: event.target.value })}
             />
-            <SecondButton label="Remove" onPress={() => setLines(lines.filter((line) => line.key !== key))} />
+            <SecondButton label="Remove" onPress={() => changeLines(lines.filter((line) => line.key !== key))} />
           </li>
         ))}
       </ul>
-      <Problem>{problem}</Problem>
+      <div className="my-3"><Problem>{problem}</Problem></div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        {lines.length < MAX_DISHES && <SecondButton label="Add a dish" onPress={() => setLines([...lines, newLine()])} />}
+        {lines.length < MAX_DISHES && <SecondButton label="Add a dish" onPress={() => changeLines([...lines, newLine()])} />}
         <button type="submit" className="min-h-11 rounded-full bg-tomato px-6 font-bold text-white hover:bg-tomato-deep">Save menu</button>
         <span role="status" className="text-leaf">{message}</span>
       </div>

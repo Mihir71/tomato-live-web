@@ -43,7 +43,7 @@ Open http://localhost:5173.
 - **The demo cannot disturb other tests.** Dispatch asks riders within 10 km. So the orders happen in smaller cities, far from the big ones, and rush hour happens in the Arabian Sea.
 - **A forgotten page finishes its order by itself** after a minute, and then sends nothing. The free database can sleep again.
 
-- **The screens for people who logged in ask the server again every few seconds.** Only the customer's order uses the live stream. After ten minutes without a touch they stop, too.
+- **The screens for people who logged in ask the server again every few seconds.** The customer's open order also uses the live stream. After ten minutes without a touch they stop, too.
 - **A rider rides with a button.** The page sends positions along a straight line, much faster than in real life.
 
 ## Accounts to try

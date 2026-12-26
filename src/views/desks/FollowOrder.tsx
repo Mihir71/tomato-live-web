@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Account } from '../../api/account.ts';
 import { NEVER_STOP } from '../../api/client.ts';
 import { followOrder, type OrderUpdate } from '../../api/follow-order.ts';
-import { cancelOrder, type OwnOrder, type Restaurant } from '../../api/market.ts';
-import { payOrder } from '../../api/orders.ts';
+import type { OwnOrder } from '../../api/market.ts';
+import { payOrder, setOrderStatus } from '../../api/orders.ts';
 import type { Place } from '../../demo/cities.ts';
 import { createRoute } from '../../demo/route.ts';
 import { LiveMap, type MapPin } from '../../map/LiveMap.tsx';
@@ -13,22 +13,23 @@ import { PlacePin, RiderPin } from '../OrderMap.tsx';
 import { rupees } from '../rupees.ts';
 import { Vine } from '../Vine.tsx';
 import { ActionButton } from '../Workplace.tsx';
-import { Problem } from './Desk.tsx';
+import { Problem } from '../Problem.tsx';
 import { SecondButton } from './OrderTicket.tsx';
+import { useAction } from './use-live.ts';
 
 type Props = {
   account: Account;
   order: OwnOrder;
-  restaurant: Restaurant;
   isActive: boolean;
-  onPaid: () => void;
+  onChanged: () => Promise<void>;
   onLeave: () => void;
 };
 
 // The customer watches their own order: a map, the steps, and the arrival time from the live stream.
-export function FollowOrder({ account, order, restaurant, isActive, onPaid, onLeave }: Props) {
+export function FollowOrder({ account, order, isActive, onChanged, onLeave }: Props) {
   const [update, setUpdate] = useState<OrderUpdate | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const { problem, run } = useAction();
+  const { restaurant } = order;
   const status = update?.status ?? order.status;
   const isWaiting = status === 'PLACED';
 
@@ -39,15 +40,8 @@ export function FollowOrder({ account, order, restaurant, isActive, onPaid, onLe
     return () => leaving.abort();
   }, [order.id, account.token, isActive]);
 
-  const pay = async () => {
-    const answer = await payOrder(order.id, account, NEVER_STOP);
-    setProblem(answer.ok ? null : `${answer.message}.`);
-    onPaid();
-  };
-  const cancel = async () => {
-    const answer = await cancelOrder(account, order.id);
-    setProblem(answer.ok ? null : `${answer.message}.`);
-  };
+  const pay = () => run(() => payOrder(order.id, account, NEVER_STOP), onChanged);
+  const cancel = () => run(() => setOrderStatus(order.id, 'CANCELLED', account, NEVER_STOP), onChanged);
 
   return (
     <div className="relative text-ink">
@@ -73,7 +67,7 @@ export function FollowOrder({ account, order, restaurant, isActive, onPaid, onLe
             <span>{rupees(order.total)}</span>
           </li>
         </ul>
-        <Problem>{problem}</Problem>
+        <div className="my-3"><Problem>{problem}</Problem></div>
         {isWaiting && !order.paid && <ActionButton label="Pay with pretend money" onPress={pay} />}
         <div className="mt-3 flex flex-wrap gap-2.5">
           <SecondButton label="All orders" onPress={onLeave} />
@@ -84,7 +78,7 @@ export function FollowOrder({ account, order, restaurant, isActive, onPaid, onLe
   );
 }
 
-function FollowMap({ restaurant, door, update }: { restaurant: Restaurant; door: Place; update: OrderUpdate | null }) {
+function FollowMap({ restaurant, door, update }: { restaurant: OwnOrder['restaurant']; door: Place; update: OrderUpdate | null }) {
   const rider = update?.rider_location ?? null;
   const target = update?.status === 'PICKED_UP' ? door : restaurant.location;
   // We do not know the rider's road here, so this is a straight line, like the distances of the server.
@@ -106,7 +100,7 @@ function describe(status: OwnOrder['status'], isPaid: boolean, hasRider: boolean
     case 'ACCEPTED':
       return `${kitchen} is cooking`;
     case 'READY':
-      return hasRider ? `A rider is on the way to ${kitchen}` : 'Food is ready. Asking the nearest rider';
+      return hasRider ? `A rider is on the way to ${kitchen}` : 'Food is ready. Waiting for a rider';
     case 'PICKED_UP':
       return 'A rider has your food';
     case 'DELIVERED':

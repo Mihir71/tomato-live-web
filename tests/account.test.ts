@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { type Account, accountStore, askForNewPassword, confirmEmail, logIn, logOut, saveNewPassword, signUp } from '../src/api/account.ts';
-import { approveAccount, cancelOrder, listOwnOrders, listRestaurants, saveMenu } from '../src/api/market.ts';
+import { approveAccount, listOwnOrders, listRestaurants, saveMenu } from '../src/api/market.ts';
+import { setOrderStatus } from '../src/api/orders.ts';
 import { rupees } from '../src/views/rupees.ts';
 
 const { signal } = new AbortController();
@@ -83,7 +84,7 @@ test('the pages of each role use the login of this tab', async () => {
   await listRestaurants(signal);
   await saveMenu(account, [{ name: 'Dosa', price: 90 }]);
   await listOwnOrders(account, signal);
-  await cancelOrder(account, 'order1');
+  await setOrderStatus('order1', 'CANCELLED', account, signal);
   await approveAccount(account, 'ravi');
   const token = 'login-token';
   expect(requests).toEqual([

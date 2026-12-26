@@ -47,20 +47,3 @@ export function Desk({ account }: { account: Account }) {
     </div>
   );
 }
-
-export function DeskTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
-  return (
-    <div className="mb-6 max-w-2xl">
-      <h1 className="text-4xl">{children}</h1>
-      {note && <p className="mt-2 text-lg text-haze">{note}</p>}
-    </div>
-  );
-}
-
-export function Problem({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className={children ? 'my-4 rounded-2xl bg-sun px-4 py-3 font-semibold text-ink' : 'sr-only'}>
-      {children}
-    </p>
-  );
-}

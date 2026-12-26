@@ -15,8 +15,6 @@ function subscribeToAddress(listener: () => void): () => void {
   return () => window.removeEventListener('hashchange', listener);
 }
 
-const openDesk = () => { window.location.hash = '#/desk'; };
-
 // The part after # works on every web host, and the browser's back button works too. The backend writes the
 // addresses #/confirm/<token> and #/reset/<token> into its emails.
 export function App() {
@@ -25,17 +23,16 @@ export function App() {
   const [, page, token = ''] = address.split('/');
   switch (page) {
     case 'signup':
-      return <SignUpPage onLoggedIn={openDesk} />;
+      return account ? <Desk account={account} /> : <SignUpPage />;
     case 'login':
-      return <LoginPage onLoggedIn={openDesk} />;
+    case 'desk':
+      return account ? <Desk account={account} /> : <LoginPage />;
     case 'forgot':
       return <ForgotPage />;
     case 'confirm':
       return <ConfirmPage key={token} token={token} />;
     case 'reset':
       return <ResetPage key={token} token={token} />;
-    case 'desk':
-      return account ? <Desk account={account} /> : <LoginPage onLoggedIn={openDesk} />;
     default:
       return <Demo />;
   }

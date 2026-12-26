@@ -15,7 +15,7 @@ const PROBLEMS: Record<string, string> = {
 };
 
 // Sends a form once at a time, and explains in simple words what went wrong.
-export function useForm<T>(send: () => Promise<Answer<T>>, onDone: (data: T) => void) {
+export function useForm<T>(send: () => Promise<Answer<T>>, onDone?: (data: T) => unknown) {
   const [isSending, setIsSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const submit = async (event: FormEvent) => {
@@ -23,9 +23,9 @@ export function useForm<T>(send: () => Promise<Answer<T>>, onDone: (data: T) => 
     setProblem(null);
     setIsSending(true);
     const answer = await send();
-    setIsSending(false);
-    if (answer.ok) onDone(answer.data);
+    if (answer.ok) await onDone?.(answer.data);
     else setProblem(PROBLEMS[answer.code] ?? `${answer.message}.`);
+    setIsSending(false);
   };
   return { isSending, problem, submit };
 }

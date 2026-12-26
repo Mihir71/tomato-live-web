@@ -8,7 +8,7 @@ import type { Place } from '../../demo/cities.ts';
 import { Quantity } from '../Landing.tsx';
 import { PlacePin } from '../OrderMap.tsx';
 import { rupees } from '../rupees.ts';
-import { Problem } from './Desk.tsx';
+import { Problem } from '../Problem.tsx';
 import { PlacePicker } from './PlacePicker.tsx';
 
 // The first suggestion for the customer's door: about a kilometre from the kitchen.
@@ -75,7 +75,7 @@ export function OrderForm({ account, restaurant, onOrdered, onLeave }: Props) {
             { id: 'home', place: door, picture: <PlacePin kind="home" label="Your door" /> },
           ]}
         />
-        <Problem>{problem}</Problem>
+        <div className="my-3"><Problem>{problem}</Problem></div>
         <button
           type="button"
           className="mt-5 flex min-h-16 w-full items-center justify-between rounded-full bg-tomato px-6 text-xl font-bold text-white hover:bg-tomato-deep disabled:bg-haze"
