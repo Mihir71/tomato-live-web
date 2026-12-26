@@ -26,7 +26,7 @@ export function AdminDesk({ account, isActive }: DeskProps) {
     <div className="grid gap-10 py-8 px-page lg:grid-cols-2 lg:py-11">
       <section>
         <DeskTitle note="Kitchens and riders can log in after you approve them.">New accounts</DeskTitle>
-        <Problem>{problem ?? (accountsFailed && 'The new accounts could not be read. Trying again.')}</Problem>
+        <Problem>{accountsFailed ? 'The new accounts could not be read. Trying again.' : problem}</Problem>
         {waiting?.accounts.length === 0 && <p className="text-haze">Nobody is waiting.</p>}
         <ul className="grid gap-3">
           {waiting?.accounts.map(({ id, name, role, signed_up_at }) => (

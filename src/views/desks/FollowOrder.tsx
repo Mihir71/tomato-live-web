@@ -20,13 +20,15 @@ import { useAction } from './use-live.ts';
 type Props = {
   account: Account;
   order: OwnOrder;
+  // The last read of the order failed, so what we show may be old.
+  hasFailed: boolean;
   isActive: boolean;
   onChanged: () => Promise<void>;
   onLeave: () => void;
 };
 
 // The customer watches their own order: a map, the steps, and the arrival time from the live stream.
-export function FollowOrder({ account, order, isActive, onChanged, onLeave }: Props) {
+export function FollowOrder({ account, order, hasFailed, isActive, onChanged, onLeave }: Props) {
   const [update, setUpdate] = useState<OrderUpdate | null>(null);
   const { problem, run } = useAction();
   const { restaurant } = order;
@@ -67,7 +69,7 @@ export function FollowOrder({ account, order, isActive, onChanged, onLeave }: Pr
             <span>{rupees(order.total)}</span>
           </li>
         </ul>
-        <div className="my-3"><Problem>{problem}</Problem></div>
+        <div className="my-3"><Problem>{hasFailed ? 'Your order could not be read. Trying again.' : problem}</Problem></div>
         {isWaiting && !order.paid && <ActionButton label="Pay with pretend money" onPress={pay} />}
         <div className="mt-3 flex flex-wrap gap-2.5">
           <SecondButton label="All orders" onPress={onLeave} />

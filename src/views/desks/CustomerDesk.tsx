@@ -33,6 +33,7 @@ export function CustomerDesk({ account, isActive }: DeskProps) {
       <FollowOrder
         account={account}
         order={openOrder}
+        hasFailed={ordersFailed}
         isActive={isActive}
         onChanged={readOrders}
         onLeave={() => setOpenOrderId(null)}

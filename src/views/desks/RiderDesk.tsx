@@ -34,8 +34,9 @@ export function RiderDesk({ account, isActive }: DeskProps) {
   const [ride, setRide] = useState<Place[]>([]); // the places still ahead
   const isRiding = ride.length > 0;
   const [offer, setOffer] = useState<{ id: string; seenAt: number } | null>(null);
+  const [offersFailed, setOffersFailed] = useState(false);
   const { problem, run } = useAction();
-  const { orders, hasFailed, readOrders } = useOwnOrders(account, isActive);
+  const { orders, hasFailed: ordersFailed, readOrders } = useOwnOrders(account, isActive);
   // With an order to deliver, a rider stays online, so the customer can follow the ride.
   const hasOrder = orders !== null && orders.length > 0;
   const isOnline = isActive && (wantsOrders || hasOrder);
@@ -44,6 +45,7 @@ export function RiderDesk({ account, isActive }: DeskProps) {
   useRepeated(
     async (signal) => {
       const answer = await listOffers(account, signal);
+      setOffersFailed(!answer.ok);
       if (!answer.ok) return;
       const newest = answer.data.offers[0];
       // The countdown starts when the rider first sees the offer.
@@ -124,7 +126,7 @@ export function RiderDesk({ account, isActive }: DeskProps) {
               }}
             />
           </label>
-          <div className="mb-4"><Problem>{problem ?? (hasFailed && 'Your orders could not be read. Trying again.')}</Problem></div>
+          <div className="mb-4"><Problem>{ordersFailed || (isOnline && offersFailed) ? 'Your orders could not be read. Trying again.' : problem}</Problem></div>
           {offer && isOnline && (
             <div className="mb-6 flex flex-col items-center gap-5 rounded-4xl bg-tomato p-6 text-center">
               <Countdown key={offer.id} seenAt={offer.seenAt} />

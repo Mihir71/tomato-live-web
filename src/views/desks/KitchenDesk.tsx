@@ -13,25 +13,27 @@ import { useAction, useOwnOrders, useRepeated } from './use-live.ts';
 const TRY_AGAIN_MS = 4_000;
 
 // Enough to see that all went well, with the menu still near.
-const MAX_SHOWN_WHEN_GONE = 4;
+const MAX_SHOWN_FINISHED = 4;
 
 const LANES: { title: string; statuses: OwnOrder['status'][]; shown?: number }[] = [
   { title: 'New', statuses: ['PLACED'] },
   { title: 'Cooking', statuses: ['ACCEPTED'] },
   { title: 'Ready', statuses: ['READY'] },
-  { title: 'On the way', statuses: ['PICKED_UP'], shown: MAX_SHOWN_WHEN_GONE },
-  { title: 'Finished', statuses: ['DELIVERED', 'CANCELLED'], shown: MAX_SHOWN_WHEN_GONE },
+  { title: 'On the way', statuses: ['PICKED_UP'] },
+  { title: 'Finished', statuses: ['DELIVERED', 'CANCELLED'], shown: MAX_SHOWN_FINISHED },
 ];
 
 // The orders of one restaurant from left to right, and its menu.
 export function KitchenDesk({ account, isActive }: DeskProps) {
-  const { orders, hasFailed, readOrders } = useOwnOrders(account, isActive);
+  const { orders, hasFailed: ordersFailed, readOrders } = useOwnOrders(account, isActive);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const [menuFailed, setMenuFailed] = useState(false);
   const { problem, run } = useAction();
 
   useRepeated(
     async (signal) => {
       const answer = await readRestaurant(account.id, signal);
+      setMenuFailed(!answer.ok);
       if (answer.ok) setRestaurant(answer.data);
     },
     TRY_AGAIN_MS,
@@ -46,7 +48,7 @@ export function KitchenDesk({ account, isActive }: DeskProps) {
       <DeskTitle note={restaurant?.menu.length === 0 ? 'Write your menu below. Customers find you as soon as it has a dish.' : undefined}>
         {restaurant?.name ?? 'Your kitchen'}
       </DeskTitle>
-      <div className="mb-4"><Problem>{problem ?? (hasFailed && 'The orders could not be read. Trying again.')}</Problem></div>
+      <div className="mb-4"><Problem>{ordersFailed || menuFailed ? 'Your orders or your menu could not be read. Trying again.' : problem}</Problem></div>
       <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
         {LANES.map(({ title, statuses, shown }) => {
           const laneOrders = (orders ?? []).filter(({ status }) => statuses.includes(status)).slice(0, shown);
