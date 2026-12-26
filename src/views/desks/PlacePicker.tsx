@@ -25,20 +25,12 @@ type Props = {
 // Chooses a place with a click on the map. The buttons work without a map and without a mouse.
 export function PlacePicker({ place, pins, onPick, hasCities = false, alsoVisible = NOWHERE_ELSE }: Props) {
   const [jumps, setJumps] = useState(0);
-  const [problem, setProblem] = useState<string | null>(null);
   // The camera moves only after a button or when the other places change, never after a click on the map.
   const focus = useMemo(() => [...around(place), ...alsoVisible], [jumps, alsoVisible]);
 
   const jumpTo = (chosen: Place) => {
-    setProblem(null);
     setJumps((count) => count + 1);
     onPick(chosen);
-  };
-  const findOwnPosition = () => {
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => jumpTo({ lat: coords.latitude, lng: coords.longitude }),
-      () => setProblem('Your position is not available. Click on the map instead.'),
-    );
   };
 
   return (
@@ -48,10 +40,8 @@ export function PlacePicker({ place, pins, onPick, hasCities = false, alsoVisibl
           {CITIES.map(({ id, name, restaurant }) => (
             <PlaceButton key={id} label={name} onPress={() => jumpTo(restaurant.place)} />
           ))}
-          <PlaceButton label="Where I am" onPress={findOwnPosition} />
         </div>
       )}
-      {problem && <p role="alert" className="mb-3 font-semibold">{problem}</p>}
       <div className="relative h-72 overflow-clip rounded-2xl bg-ground text-ink" aria-label="Map" role="group">
         <LiveMap
           pins={pins}

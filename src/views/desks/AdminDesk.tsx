@@ -17,8 +17,8 @@ const REASONS: Record<string, string> = {
 
 // Approves kitchens and riders who signed up, and shows which orders are late.
 export function AdminDesk({ account, isActive }: DeskProps) {
-  const { data: waiting, hasFailed: hasNoAccounts, readNow: readWaiting } = useLive((signal) => listWaitingAccounts(account, signal), READ_AGAIN_MS, isActive);
-  const { data: late, hasFailed: hasNoLateOrders } = useLive((signal) => listLateOrders(account, signal), READ_AGAIN_MS, isActive);
+  const { data: waiting, hasFailed: accountsFailed, readNow: readWaiting } = useLive((signal) => listWaitingAccounts(account, signal), READ_AGAIN_MS, isActive);
+  const { data: late, hasFailed: lateOrdersFailed } = useLive((signal) => listLateOrders(account, signal), READ_AGAIN_MS, isActive);
   const { problem, run } = useAction();
   const approve = (id: string) => run(() => approveAccount(account, id), readWaiting);
 
@@ -26,7 +26,7 @@ export function AdminDesk({ account, isActive }: DeskProps) {
     <div className="grid gap-10 py-8 px-page lg:grid-cols-2 lg:py-11">
       <section>
         <DeskTitle note="Kitchens and riders can log in after you approve them.">New accounts</DeskTitle>
-        <Problem>{problem ?? (hasNoAccounts && 'The new accounts could not be read. Trying again.')}</Problem>
+        <Problem>{problem ?? (accountsFailed && 'The new accounts could not be read. Trying again.')}</Problem>
         {waiting?.accounts.length === 0 && <p className="text-haze">Nobody is waiting.</p>}
         <ul className="grid gap-3">
           {waiting?.accounts.map(({ id, name, role, signed_up_at }) => (
@@ -44,7 +44,7 @@ export function AdminDesk({ account, isActive }: DeskProps) {
       </section>
       <section>
         <DeskTitle note="From the last 24 hours, with the step that takes too long.">Late orders</DeskTitle>
-        <Problem>{hasNoLateOrders && 'The late orders could not be read. Trying again.'}</Problem>
+        <Problem>{lateOrdersFailed && 'The late orders could not be read. Trying again.'}</Problem>
         {late?.orders.length === 0 && <p className="text-haze">Every order is on time.</p>}
         <ul className="divide-y divide-ink-soft">
           {late?.orders.map(({ order_id, reason, minutes_over }) => (

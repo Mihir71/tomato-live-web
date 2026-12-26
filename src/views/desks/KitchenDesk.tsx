@@ -10,16 +10,17 @@ import { MenuEditor } from './MenuEditor.tsx';
 import { OrderTicket, SecondButton } from './OrderTicket.tsx';
 import { useAction, useOwnOrders, useRepeated } from './use-live.ts';
 
-const READ_AGAIN_MS = 60_000;
+const TRY_AGAIN_MS = 4_000;
 
-// The latest ones, only to see that all went well.
-const SHOWN_FINISHED_ORDERS = 4;
+// Enough to see that all went well, with the menu still near.
+const MAX_SHOWN_WHEN_GONE = 4;
 
 const LANES: { title: string; statuses: OwnOrder['status'][]; shown?: number }[] = [
   { title: 'New', statuses: ['PLACED'] },
   { title: 'Cooking', statuses: ['ACCEPTED'] },
   { title: 'Ready', statuses: ['READY'] },
-  { title: 'Gone', statuses: ['PICKED_UP', 'DELIVERED', 'CANCELLED'], shown: SHOWN_FINISHED_ORDERS },
+  { title: 'On the way', statuses: ['PICKED_UP'], shown: MAX_SHOWN_WHEN_GONE },
+  { title: 'Finished', statuses: ['DELIVERED', 'CANCELLED'], shown: MAX_SHOWN_WHEN_GONE },
 ];
 
 // The orders of one restaurant from left to right, and its menu.
@@ -33,7 +34,7 @@ export function KitchenDesk({ account, isActive }: DeskProps) {
       const answer = await readRestaurant(account.id, signal);
       if (answer.ok) setRestaurant(answer.data);
     },
-    READ_AGAIN_MS,
+    TRY_AGAIN_MS,
     isActive && restaurant === null,
   );
 
@@ -46,7 +47,7 @@ export function KitchenDesk({ account, isActive }: DeskProps) {
         {restaurant?.name ?? 'Your kitchen'}
       </DeskTitle>
       <div className="mb-4"><Problem>{problem ?? (hasFailed && 'The orders could not be read. Trying again.')}</Problem></div>
-      <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
         {LANES.map(({ title, statuses, shown }) => {
           const laneOrders = (orders ?? []).filter(({ status }) => statuses.includes(status)).slice(0, shown);
           return (

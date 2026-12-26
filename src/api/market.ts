@@ -12,7 +12,6 @@ export type OwnOrder = {
   status: OrderStatus;
   total: number;
   paid: boolean;
-  restaurant_id: string;
   restaurant: Pick<Restaurant, 'name' | 'location'>;
   rider_id: string | null;
   items: (MenuItem & { quantity: number })[];
@@ -20,7 +19,7 @@ export type OwnOrder = {
   created_at: string;
 };
 export type WaitingAccount = { id: string; role: 'restaurant' | 'rider'; name: string; signed_up_at: string };
-export type LateOrder = { order_id: string; status: OrderStatus; reason: string; minutes_over: number };
+export type LateOrder = { order_id: string; reason: string; minutes_over: number };
 
 export function listRestaurants(signal: AbortSignal): Promise<Answer<{ restaurants: Restaurant[] }>> {
   return callApi({ who: 'Customer', method: 'GET', path: '/api/restaurants', signal });
@@ -46,7 +45,7 @@ export function approveAccount(account: Account, id: string): Promise<Answer<unk
   return callAs(account, { method: 'POST', path: `/api/admin/accounts/${id}/approve`, signal: NEVER_STOP });
 }
 
-export function listLateOrders(account: Account, signal: AbortSignal): Promise<Answer<{ total: number; orders: LateOrder[] }>> {
+export function listLateOrders(account: Account, signal: AbortSignal): Promise<Answer<{ orders: LateOrder[] }>> {
   return callAs(account, { method: 'GET', path: '/api/support/delays', signal });
 }
 

@@ -35,7 +35,7 @@ export function RiderDesk({ account, isActive }: DeskProps) {
   const isRiding = ride.length > 0;
   const [offer, setOffer] = useState<{ id: string; seenAt: number } | null>(null);
   const { problem, run } = useAction();
-  const { orders, readOrders } = useOwnOrders(account, isActive);
+  const { orders, hasFailed, readOrders } = useOwnOrders(account, isActive);
   // With an order to deliver, a rider stays online, so the customer can follow the ride.
   const hasOrder = orders !== null && orders.length > 0;
   const isOnline = isActive && (wantsOrders || hasOrder);
@@ -124,7 +124,7 @@ export function RiderDesk({ account, isActive }: DeskProps) {
               }}
             />
           </label>
-          <div className="mb-4"><Problem>{problem}</Problem></div>
+          <div className="mb-4"><Problem>{problem ?? (hasFailed && 'Your orders could not be read. Trying again.')}</Problem></div>
           {offer && isOnline && (
             <div className="mb-6 flex flex-col items-center gap-5 rounded-4xl bg-tomato p-6 text-center">
               <Countdown key={offer.id} seenAt={offer.seenAt} />
