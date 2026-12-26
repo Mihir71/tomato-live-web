@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+/* Tomato leads, dark aubergine ("ink") carries the work screens, leaf green means "good". */
+@theme {
+  --color-tomato: #df2d16;
+  --color-tomato-deep: #b51d0a;
+  --color-blush: #ffe6de;
+  --color-ink: #2b0f1e;
+  --color-ink-soft: #472236;
+  --color-quiet: #775a66;
+  --color-haze: #d9bcc8;
+  --color-leaf: #1d6b3c;
+  --color-mint: #bfe5c9;
+  --color-sun: #ffc531;
+  --color-ground: #fdf1ec;
+
+  --font-title: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --font-sans: 'Figtree Variable', 'Segoe UI', sans-serif;
+
+  --animate-breathe: breathe 1.4s infinite;
+  --animate-swing: swing 1.6s ease-in-out infinite;
+  --animate-ask: ask 1.6s infinite;
+
+  @keyframes breathe { 50% { opacity: 0.35; } }
+  @keyframes swing { 0%, 100% { rotate: -7deg; } 50% { rotate: 7deg; } }
+  @keyframes ask { 50% { scale: 1.04; } }
+}
+
+@layer base {
+  body { @apply overflow-x-clip bg-white font-sans text-ink; }
+  h1, h2, h3 { @apply font-title leading-[1.08] font-bold text-balance; }
+  button:enabled, label:has(input[type='checkbox']) { @apply cursor-pointer; }
+  :focus-visible { @apply outline-3 outline-offset-3 outline-current; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+/* The space at the left and right edge of the page. */
+@utility px-page { padding-inline: max(5vw, 1rem); }
+
+/* The lower edge of a ticket torn from a roll of paper. */
+@utility torn-edge { mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; }
