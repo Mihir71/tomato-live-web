@@ -2,7 +2,7 @@
 
 **Open it: https://mihir71.github.io/tomato-live-web/**
 
-Order dinner in one of six cities and follow a real order through the [Tomato Live](https://github.com/Mihir71/tomato-live) server: the kitchen accepts it, the nearest rider gets it, and you watch them ride to your door. Then try to break the server with five buttons.
+Pick one of six cities and one of its three restaurants, order dinner, and follow a real order through the [Tomato Live](https://github.com/Mihir71/tomato-live) server: the kitchen accepts it, the nearest rider gets it, and you watch them ride to your door. Then try to break the server with five buttons.
 
 You can also sign up as a customer, a restaurant or a rider and play one side of an order yourself. Every browser tab has its own login, so one person can play all sides at once.
 

@@ -20,7 +20,7 @@ export function SignUpPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [location, setLocation] = useState<Place>(CITIES[0]!.restaurant.place);
+  const [location, setLocation] = useState<Place>(CITIES[0]!.foodStreet);
   const [nextStep, setNextStep] = useState<NextStep | null>(null);
 
   const createAccount = (): NewAccount => {

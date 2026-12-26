@@ -5,7 +5,7 @@ import { followOrder, type OrderUpdate } from '../api/follow-order.ts';
 import { acceptOffer, listOffers, type NextStatus, payOrder, placeOrder, sendPosition, setOrderStatus } from '../api/orders.ts';
 import { createStore, type Store } from '../store.ts';
 import type { BasketItem } from './basket.ts';
-import { type City, RIDER_NAMES } from './cities.ts';
+import { type City, type Restaurant, RIDER_NAMES } from './cities.ts';
 import { placeOnRoute, type Route } from './route.ts';
 import { randomPlaceAtSea } from './sea.ts';
 
@@ -60,6 +60,7 @@ export type OrderDemoState = {
 
 export type OrderDemo = {
   city: City;
+  restaurantName: string;
   items: BasketItem[];
   routes: CityRoutes;
   store: Store<OrderDemoState>;
@@ -94,7 +95,7 @@ const START: OrderDemoState = {
 };
 
 // Plays one real order from the first request to the delivery, as customer, kitchen and riders at once.
-export function startOrderDemo(city: City, items: BasketItem[], routes: CityRoutes): OrderDemo {
+export function startOrderDemo(city: City, { name: restaurantName }: Restaurant, items: BasketItem[], routes: CityRoutes): OrderDemo {
   const store = createStore<OrderDemoState>(START);
   const ending = new AbortController();
   const { signal } = ending;
@@ -116,7 +117,7 @@ export function startOrderDemo(city: City, items: BasketItem[], routes: CityRout
   async function play(): Promise<void> {
     if (!(await waitUntilAwake(signal))) throw new DemoProblem('The server did not wake up.');
     store.set({ stage: 'running' });
-    actors = answerOrStop(await createActors(RIDER_NAMES.length, city.restaurant.place, signal));
+    actors = answerOrStop(await createActors(RIDER_NAMES.length, city.foodStreet, signal));
     const { id: orderId, total } = answerOrStop(await sendOrder(signal));
     store.set({ orderId, total });
     answerOrStop(await payOrder(orderId, customer(), signal));
@@ -280,6 +281,7 @@ export function startOrderDemo(city: City, items: BasketItem[], routes: CityRout
 
   return {
     city,
+    restaurantName,
     items,
     routes,
     store,

@@ -17,14 +17,14 @@ export function RiderPhone({ demo, state, isOpen }: { demo: OrderDemo; state: Or
 }
 
 function OfferCard({ demo, offer }: { demo: OrderDemo; offer: Offer }) {
-  const { restaurant } = demo.city;
+  const { foodStreet } = demo.city;
   const start = demo.routes.toRestaurant[offer.riderIndex]!.points[0]!;
-  const kilometres = metresBetween(start, restaurant.place) / 1000;
+  const kilometres = metresBetween(start, foodStreet) / 1000;
   return (
     <>
       <Countdown seenAt={offer.seenAt} />
       <p>
-        <b className="block font-title text-2xl/7">{restaurant.name}</b>
+        <b className="block font-title text-2xl/7">{demo.restaurantName}</b>
         {kilometres.toFixed(1)} km away
       </p>
       {offer.ignored ? (
@@ -60,7 +60,7 @@ function Ride({ demo, state: { nextAction, riderIndex, update } }: { demo: Order
   if (nextAction === 'pick_up') {
     return (
       <>
-        <p className="m-auto max-w-72 font-title text-2xl font-semibold text-balance">At {demo.city.restaurant.name}</p>
+        <p className="m-auto max-w-72 font-title text-2xl font-semibold text-balance">At {demo.restaurantName}</p>
         <ActionButton isOnRed label="Food picked up" onPress={() => demo.press('pick_up')} />
       </>
     );
@@ -80,7 +80,7 @@ function Ride({ demo, state: { nextAction, riderIndex, update } }: { demo: Order
       case 'ACCEPTED':
         return `${RIDER_NAMES.length} riders are online and waiting`;
       case 'READY':
-        return riderIndex === null ? 'Looking for the nearest free rider' : `Riding to ${demo.city.restaurant.name}`;
+        return riderIndex === null ? 'Looking for the nearest free rider' : `Riding to ${demo.restaurantName}`;
       case 'PICKED_UP':
         return `Riding to ${demo.city.home.label}`;
       case 'DELIVERED':

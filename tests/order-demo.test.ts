@@ -15,7 +15,7 @@ beforeEach(() => {
   server = new FakeServer();
   server.install();
   const city = CITIES[0]!;
-  demo = startOrderDemo(city, [{ name: 'Dosa', price: 90, quantity: 1 }], loadCityRoutes(city.id));
+  demo = startOrderDemo(city, city.restaurants[0]!, [{ name: 'Dosa', price: 90, quantity: 1 }], loadCityRoutes(city.id));
 });
 
 afterEach(() => {
@@ -106,7 +106,7 @@ test('waiting riders are never silent for a minute, or they would go offline', a
 test('a server that does not answer ends the demo with a sentence', async () => {
   demo.stop();
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('no connection')));
-  demo = startOrderDemo(CITIES[0]!, [], loadCityRoutes(CITIES[0]!.id));
+  demo = startOrderDemo(CITIES[0]!, CITIES[0]!.restaurants[0]!, [], loadCityRoutes(CITIES[0]!.id));
   await wait(200);
   expect(state()).toMatchObject({ stage: 'failed', problem: 'The server did not wake up.' });
 });
@@ -173,7 +173,7 @@ test('the time before there is a button to press does not count as idle', async 
   let isAsleep = true;
   const awakeFetch = fetch;
   vi.stubGlobal('fetch', (url: string, request?: RequestInit) => (isAsleep ? Promise.reject(new TypeError()) : awakeFetch(url, request)));
-  demo = startOrderDemo(CITIES[0]!, [], loadCityRoutes(CITIES[0]!.id));
+  demo = startOrderDemo(CITIES[0]!, CITIES[0]!.restaurants[0]!, [], loadCityRoutes(CITIES[0]!.id));
   demo.setAutopilot(false);
   await wait(70);
   isAsleep = false;

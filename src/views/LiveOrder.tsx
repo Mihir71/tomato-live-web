@@ -3,7 +3,7 @@ import { clearCallLog } from '../api/call-log.ts';
 import { API_URL } from '../api/client.ts';
 import type { BasketItem } from '../demo/basket.ts';
 import { loadCityRoutes } from '../demo/city-routes.ts';
-import type { City } from '../demo/cities.ts';
+import type { City, Restaurant } from '../demo/cities.ts';
 import { type OrderDemo, startOrderDemo } from '../demo/order-demo.ts';
 import { useStore } from '../store.ts';
 import { BreakIt } from './BreakIt.tsx';
@@ -19,18 +19,18 @@ const API_DOCS_URL = `${API_URL}/docs`;
 const TABS = ['Customer', 'Kitchen', 'Rider', 'Control room'] as const;
 type Tab = (typeof TABS)[number];
 
-type Props = { city: City; items: BasketItem[]; onLeave: () => void };
+type Props = { city: City; restaurant: Restaurant; items: BasketItem[]; onLeave: () => void };
 
 // Starts the order when the screen opens, and stops everything when it closes.
-export function LiveOrder({ city, items, onLeave }: Props) {
+export function LiveOrder({ city, restaurant, items, onLeave }: Props) {
   const [demo, setDemo] = useState<OrderDemo | null>(null);
   useEffect(() => {
     clearCallLog();
     window.scrollTo(0, 0);
-    const started = startOrderDemo(city, items, loadCityRoutes(city.id));
+    const started = startOrderDemo(city, restaurant, items, loadCityRoutes(city.id));
     setDemo(started);
     return started.stop;
-  }, [city, items]);
+  }, [city, restaurant, items]);
 
   return demo && <OrderScreen demo={demo} onLeave={onLeave} />;
 }

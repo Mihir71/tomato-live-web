@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { accountStore } from './api/account.ts';
 import type { BasketItem } from './demo/basket.ts';
-import type { City } from './demo/cities.ts';
+import type { City, Restaurant } from './demo/cities.ts';
 import { useStore } from './store.ts';
 import { ConfirmPage, ForgotPage, ResetPage } from './views/account/LinkPages.tsx';
 import { LoginPage } from './views/account/LoginPage.tsx';
@@ -40,7 +40,7 @@ export function App() {
 
 // One order with everyone in it, without an account.
 function Demo() {
-  const [order, setOrder] = useState<{ city: City; items: BasketItem[] } | null>(null);
-  if (!order) return <Landing onOrder={(city, items) => setOrder({ city, items })} />;
-  return <LiveOrder city={order.city} items={order.items} onLeave={() => setOrder(null)} />;
+  const [order, setOrder] = useState<{ city: City; restaurant: Restaurant; items: BasketItem[] } | null>(null);
+  if (!order) return <Landing onOrder={(city, restaurant, items) => setOrder({ city, restaurant, items })} />;
+  return <LiveOrder city={order.city} restaurant={order.restaurant} items={order.items} onLeave={() => setOrder(null)} />;
 }

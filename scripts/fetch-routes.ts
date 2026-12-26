@@ -32,11 +32,11 @@ function riderStart(restaurant: Place, riderIndex: number): Place {
 }
 
 const cityRoutes: Record<string, { toHome: number[][]; toRestaurant: number[][][] }> = {};
-for (const { id, restaurant, home } of CITIES) {
-  const toHome = await fetchRoute(restaurant.place, home.place);
+for (const { id, foodStreet, home } of CITIES) {
+  const toHome = await fetchRoute(foodStreet, home.place);
   const toRestaurant: number[][][] = [];
   for (const riderIndex of RIDER_NAMES.keys()) {
-    toRestaurant.push(await fetchRoute(riderStart(restaurant.place, riderIndex), restaurant.place));
+    toRestaurant.push(await fetchRoute(riderStart(foodStreet, riderIndex), foodStreet));
   }
   cityRoutes[id] = { toHome, toRestaurant };
   console.log(`${id}: ${toHome.length} points to the customer`);

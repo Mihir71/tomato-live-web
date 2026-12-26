@@ -1,24 +1,25 @@
 import { useEffect, useState } from 'react';
 import { waitUntilAwake } from '../api/actors.ts';
 import { basketItems, basketTotal, type BasketItem } from '../demo/basket.ts';
-import { CITIES, type City } from '../demo/cities.ts';
+import { CITIES, type City, type Restaurant } from '../demo/cities.ts';
 import { AccountBar } from './AccountBar.tsx';
 import { DishArt } from './DishArt.tsx';
 import { Tomato } from './Vine.tsx';
 
 const MAX_OF_ONE_DISH = 5;
 // One of the first dish, so the button works at once.
-const firstBasket = (city: City): number[] => city.menu.map((_dish, dishIndex) => (dishIndex === 0 ? 1 : 0));
+const firstBasket = ({ menu }: Restaurant): number[] => menu.map((_dish, dishIndex) => (dishIndex === 0 ? 1 : 0));
 // Visitors in different cities cannot get each other's riders, so everyone starts in a random one.
 const pickCity = () => CITIES[Math.floor(Math.random() * CITIES.length)]!;
 
-type Props = { onOrder: (city: City, items: BasketItem[]) => void };
+type Props = { onOrder: (city: City, restaurant: Restaurant, items: BasketItem[]) => void };
 
 export function Landing({ onOrder }: Props) {
   const [city, setCity] = useState(pickCity);
-  const [quantities, setQuantities] = useState(() => firstBasket(city));
+  const [restaurant, setRestaurant] = useState(city.restaurants[0]!);
+  const [quantities, setQuantities] = useState(() => firstBasket(restaurant));
   const [isAwake, setIsAwake] = useState(false);
-  const items = basketItems(city, quantities);
+  const items = basketItems(restaurant.menu, quantities);
 
   // The server wakes up while the visitor reads the menu.
   useEffect(() => {
@@ -29,6 +30,11 @@ export function Landing({ onOrder }: Props) {
 
   const chooseCity = (chosen: City) => {
     setCity(chosen);
+    chooseRestaurant(chosen.restaurants[0]!);
+  };
+  // One order goes to one restaurant, so another restaurant means a new basket.
+  const chooseRestaurant = (chosen: Restaurant) => {
+    setRestaurant(chosen);
     setQuantities(firstBasket(chosen));
   };
   const changeQuantity = (dishIndex: number, change: number) =>
@@ -60,11 +66,25 @@ export function Landing({ onOrder }: Props) {
         </fieldset>
       </div>
 
-      <section className="rounded-4xl bg-white p-5.5 text-ink lg:p-8" aria-label={`Menu of ${city.restaurant.name}`}>
-        <h2 className="text-3xl">{city.restaurant.name}</h2>
+      <section className="rounded-4xl bg-white p-5.5 text-ink lg:p-8" aria-label={`Menu of ${restaurant.name}`}>
+        <fieldset className="mb-5 flex flex-wrap gap-2">
+          <legend className="mb-2.5 font-semibold">Who should cook?</legend>
+          {city.restaurants.map((option) => (
+            <button
+              key={option.name}
+              type="button"
+              className="min-h-11 rounded-full bg-blush px-4.5 font-semibold text-tomato-deep hover:brightness-95 aria-pressed:bg-ink aria-pressed:text-white"
+              aria-pressed={option === restaurant}
+              onClick={() => chooseRestaurant(option)}
+            >
+              {option.name}
+            </button>
+          ))}
+        </fieldset>
+        <h2 className="text-3xl">{restaurant.name}</h2>
         <ul className="divide-y-2 divide-blush">
-          {city.menu.map((dish, dishIndex) => (
-            <li key={dish.name} className="grid grid-cols-[4.75rem_1fr_auto] items-center gap-3 py-3.5 sm:grid-cols-[7rem_1fr_auto] sm:gap-4.5">
+          {restaurant.menu.map((dish, dishIndex) => (
+            <li key={dish.name} className="grid grid-cols-[4rem_1fr_auto] items-center gap-3 py-2.5 sm:grid-cols-[5rem_1fr_auto] sm:gap-4.5">
               <DishArt drawing={dish.drawing} />
               <div>
                 <h3 className="text-xl">{dish.name}</h3>
@@ -83,9 +103,9 @@ export function Landing({ onOrder }: Props) {
         </ul>
         <button
           type="button"
-          className="mt-3.5 flex min-h-16 w-full items-center justify-between rounded-full bg-ink px-6 text-xl font-bold text-white hover:bg-ink-soft disabled:bg-haze"
+          className="sticky bottom-4 mt-3.5 flex min-h-16 w-full items-center justify-between rounded-full bg-ink px-6 text-xl font-bold text-white hover:bg-ink-soft disabled:bg-haze"
           disabled={items.length === 0}
-          onClick={() => onOrder(city, items)}
+          onClick={() => onOrder(city, restaurant, items)}
         >
           Order dinner <span>₹{basketTotal(items)}</span>
         </button>

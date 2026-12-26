@@ -65,7 +65,7 @@ export function ArrivalTime({ eta }: { eta: NonNullable<OrderUpdate['eta']> }) {
   );
 }
 
-function describeOrder({ city }: OrderDemo, { stage, update, riderIndex }: OrderDemoState): string {
+function describeOrder({ city, restaurantName }: OrderDemo, { stage, update, riderIndex }: OrderDemoState): string {
   if (stage === 'failed') return 'This order could not go on';
   if (stage === 'waking') return 'Waking up the server';
   const rider = riderIndex === null ? 'A rider' : RIDER_NAMES[riderIndex];
@@ -73,9 +73,9 @@ function describeOrder({ city }: OrderDemo, { stage, update, riderIndex }: Order
     case undefined:
       return 'Sending your order';
     case 'PLACED':
-      return `Waiting for ${city.restaurant.name} to accept`;
+      return `Waiting for ${restaurantName} to accept`;
     case 'ACCEPTED':
-      return `${city.restaurant.name} is cooking`;
+      return `${restaurantName} is cooking`;
     case 'READY':
       return riderIndex === null ? 'Food is ready. Asking the nearest rider' : `${rider} is riding to the restaurant`;
     case 'PICKED_UP': {

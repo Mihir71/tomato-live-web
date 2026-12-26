@@ -7,7 +7,7 @@ import type { OrderDemo, OrderDemoState } from '../demo/order-demo.ts';
 import { HomeIcon, PotIcon, ScooterIcon } from './Icons.tsx';
 
 export function OrderMap({ demo, state }: { demo: OrderDemo; state: OrderDemoState }) {
-  const { restaurant, home } = demo.city;
+  const { foodStreet, home } = demo.city;
   const { toHome, toRestaurant } = demo.routes;
   const { riderIndex, offer, update } = state;
 
@@ -18,7 +18,7 @@ export function OrderMap({ demo, state }: { demo: OrderDemo; state: OrderDemoSta
   const riderPlace = useGlidingPlace(route, reported);
 
   const pins: MapPin[] = [
-    { id: 'restaurant', place: restaurant.place, picture: <PlacePin kind="restaurant" label={restaurant.name} /> },
+    { id: 'restaurant', place: foodStreet, picture: <PlacePin kind="restaurant" label={demo.restaurantName} /> },
   ];
   if (!isRidingToRestaurant) {
     pins.push({ id: 'home', place: home.place, picture: <PlacePin kind="home" label="Your door" /> });
@@ -43,9 +43,9 @@ export function OrderMap({ demo, state }: { demo: OrderDemo; state: OrderDemoSta
   const focus = useMemo((): Place[] => {
     const rider = [reported, riderPlace].filter((place) => place !== null);
     if (hasFood) return [...rider, home.place];
-    if (isRidingToRestaurant) return [...rider, restaurant.place];
-    if (isSearching) return [restaurant.place, ...toRestaurant.map(({ points }) => points[0]!)];
-    return [restaurant.place, home.place];
+    if (isRidingToRestaurant) return [...rider, foodStreet];
+    if (isSearching) return [foodStreet, ...toRestaurant.map(({ points }) => points[0]!)];
+    return [foodStreet, home.place];
   }, [reported?.lat, reported?.lng, hasFood, isRidingToRestaurant, isSearching]);
 
   return <LiveMap isBehindCard credits="Roads: OSRM" route={route} pins={pins} focus={focus} sketch={<RoadSketch route={route} pins={pins} />} />;

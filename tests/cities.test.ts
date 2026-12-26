@@ -20,11 +20,19 @@ test.each(CITIES)('riders of $name can never get orders from a big city', ({ id 
   }
 });
 
-test.each(CITIES)('the saved roads of $name begin and end where the demo needs them', ({ id, restaurant, home }) => {
+test.each(CITIES)('the saved roads of $name begin and end where the demo needs them', ({ id, foodStreet, home }) => {
   const SNAP_METRES = 200; // the road service moves a place to the nearest road
   const { toHome, toRestaurant } = loadCityRoutes(id);
-  expect(metresBetween(toHome.points[0]!, restaurant.place)).toBeLessThan(SNAP_METRES);
+  expect(metresBetween(toHome.points[0]!, foodStreet)).toBeLessThan(SNAP_METRES);
   expect(metresBetween(toHome.points.at(-1)!, home.place)).toBeLessThan(SNAP_METRES);
   expect(toRestaurant).toHaveLength(RIDER_NAMES.length);
-  for (const { points } of toRestaurant) expect(metresBetween(points.at(-1)!, restaurant.place)).toBeLessThan(SNAP_METRES);
+  for (const { points } of toRestaurant) expect(metresBetween(points.at(-1)!, foodStreet)).toBeLessThan(SNAP_METRES);
+});
+
+test.each(CITIES)('$name has three restaurants with five dishes each', ({ restaurants }) => {
+  expect(new Set(restaurants.map(({ name }) => name)).size).toBe(3);
+  for (const { menu } of restaurants) {
+    expect(new Set(menu.map(({ name }) => name)).size).toBe(5);
+    for (const { price } of menu) expect(price).toBeGreaterThan(0);
+  }
 });

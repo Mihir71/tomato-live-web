@@ -17,7 +17,7 @@ import { PlacePicker } from './PlacePicker.tsx';
 import { useAction, useOwnOrders, useRepeated } from './use-live.ts';
 
 // A few streets from the kitchen of the test accounts, so its first order finds this rider.
-const FIRST_PLACE = CITIES.find(({ id }) => id === 'mysuru')!.restaurant.place;
+const FIRST_PLACE = CITIES.find(({ id }) => id === 'mysuru')!.foodStreet;
 const SEND_POSITION_EVERY_MS = 5_000;
 const CHECK_OFFERS_EVERY_MS = 2_000;
 // A pretend ride, much faster than real life.

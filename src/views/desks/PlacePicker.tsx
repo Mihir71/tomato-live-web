@@ -37,8 +37,8 @@ export function PlacePicker({ place, pins, onPick, hasCities = false, alsoVisibl
     <div>
       {hasCities && (
         <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Start in">
-          {CITIES.map(({ id, name, restaurant }) => (
-            <PlaceButton key={id} label={name} onPress={() => jumpTo(restaurant.place)} />
+          {CITIES.map(({ id, name, foodStreet }) => (
+            <PlaceButton key={id} label={name} onPress={() => jumpTo(foodStreet)} />
           ))}
         </div>
       )}
