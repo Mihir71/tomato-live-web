@@ -83,4 +83,4 @@ export const CITIES: City[] = [
   },
 ];
 
-export const RIDER_NAMES = ['Farhan', 'Kavya', 'Deepak', 'Rukmini', 'Joseph'];
+export const RIDER_NAMES = ['Farhan', 'Kavya', 'Deepak', 'Sneha', 'Joseph'];
