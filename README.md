@@ -1,5 +1,7 @@
 # Tomato Live: the demo page
 
+**Open it: https://mihir71.github.io/tomato-live-web/**
+
 Order dinner in one of six cities and follow a real order through the [Tomato Live](https://github.com/Mihir71/tomato-live) server: the kitchen accepts it, the nearest rider gets it, and you watch them ride to your door. Then try to break the server with five buttons.
 
 Restaurants, riders and payments are pretend. The server, the database and every answer on the page are real.
