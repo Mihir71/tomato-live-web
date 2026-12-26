@@ -126,7 +126,7 @@ export function RiderDesk({ account, isActive }: DeskProps) {
               }}
             />
           </label>
-          <div className="mb-4"><Problem>{ordersFailed || (isOnline && offersFailed) ? 'Your orders could not be read. Trying again.' : problem}</Problem></div>
+          <div className="mb-4"><Problem>{ordersFailed || (isOnline && offersFailed) ? 'Your orders or new offers could not be read. Trying again.' : problem}</Problem></div>
           {offer && isOnline && (
             <div className="mb-6 flex flex-col items-center gap-5 rounded-4xl bg-tomato p-6 text-center">
               <Countdown key={offer.id} seenAt={offer.seenAt} />
