@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { waitUntilAwake } from '../api/actors.ts';
 import { basketItems, basketTotal, type BasketItem } from '../demo/basket.ts';
 import { CITIES, type City } from '../demo/cities.ts';
+import { AccountBar } from './AccountBar.tsx';
 import { DishArt } from './DishArt.tsx';
 import { Tomato } from './Vine.tsx';
 
@@ -34,13 +35,14 @@ export function Landing({ onOrder }: Props) {
     setQuantities(quantities.map((quantity, index) => (index === dishIndex ? quantity + change : quantity)));
 
   return (
-    <main className="relative grid min-h-screen items-center gap-x-[6vw] gap-y-8 overflow-clip bg-tomato pt-44 pb-6 text-white px-page lg:grid-cols-[1fr_1.05fr] lg:pt-10 lg:pb-10">
+    <main className="relative grid min-h-screen items-center gap-x-[6vw] gap-y-8 overflow-clip bg-tomato pt-44 pb-6 text-white px-page lg:grid-cols-[1fr_1.05fr] lg:pt-22 lg:pb-10">
       <HangingVine />
-      <div className="max-w-xl self-start lg:pt-48">
+      <AccountBar />
+      <div className="max-w-xl self-start lg:pt-36">
         <h1 className="text-[clamp(2.25rem,4.6vw,4rem)] tracking-tight">Dinner in {city.name}, followed to your door</h1>
         <p className="mt-4 text-lg">
-          Order something. A real server finds the nearest rider, and you watch them arrive. No login, no payment, and sadly
-          no food.
+          Order something. A real server finds the nearest rider, and you watch them arrive. No login needed, no payment, and
+          sadly no food.
         </p>
         <fieldset className="mt-7 flex flex-wrap gap-2">
           <legend className="mb-2.5 font-semibold">Where are you hungry?</legend>
@@ -98,7 +100,7 @@ export function Landing({ onOrder }: Props) {
 
 type QuantityProps = { dishName: string; quantity: number; onChange: (change: 1 | -1) => void };
 
-function Quantity({ dishName, quantity, onChange }: QuantityProps) {
+export function Quantity({ dishName, quantity, onChange }: QuantityProps) {
   const buttonStyle = 'size-11 rounded-full text-xl font-bold text-tomato-deep disabled:opacity-35';
   return (
     <div className="flex items-center rounded-full bg-blush">

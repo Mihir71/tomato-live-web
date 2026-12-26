@@ -1,6 +1,6 @@
 import { createStore } from '../store.ts';
 
-export type Speaker = 'Customer' | 'Kitchen' | 'Rider' | 'Payment' | 'Stranger' | 'Test setup';
+export type Speaker = 'Customer' | 'Kitchen' | 'Rider' | 'Payment' | 'Stranger' | 'Test setup' | 'Account';
 
 export type LoggedCall = {
   number: number;

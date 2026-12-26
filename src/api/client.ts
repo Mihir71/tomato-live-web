@@ -6,12 +6,15 @@ export const API_URL = import.meta.env.VITE_API_URL;
 const REQUEST_TIMEOUT_MS = 30_000;
 const RETRY_PAUSES_MS = [1_000, 3_000];
 
+// For requests that should reach the server even if the visitor leaves the page meanwhile.
+export const { signal: NEVER_STOP } = new AbortController();
+
 export type Actor = { id: string; token: string };
 export type Answer<T> = { ok: true; status: number; data: T } | { ok: false; status: number; code: string; message: string };
 
 export type Call = {
   who: Speaker;
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT';
   path: string;
   token?: string;
   body?: object;

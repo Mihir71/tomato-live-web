@@ -5,4 +5,4 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 setWorkerUrl(workerUrl);
 
-export { LngLatBounds, Map as MapLibreMap, Marker } from 'maplibre-gl';
+export { LngLatBounds, Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';

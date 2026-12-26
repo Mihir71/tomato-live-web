@@ -7,7 +7,7 @@ import type { OrderStatus } from './follow-order.ts';
 
 export type NextStatus = Exclude<OrderStatus, 'PLACED' | 'CANCELLED'>;
 type SavedOrder = { id: string; total: number; status: OrderStatus; rider_id: string | null };
-type NewOrder = { customer: Actor; restaurant: Actor; items: BasketItem[]; drop: Place; idempotencyKey: string };
+type NewOrder = { customer: Actor; restaurant: { id: string }; items: BasketItem[]; drop: Place; idempotencyKey: string };
 
 export function placeOrder({ customer, restaurant, items, drop, idempotencyKey }: NewOrder, signal: AbortSignal): Promise<Answer<SavedOrder>> {
   return callApiPatiently({

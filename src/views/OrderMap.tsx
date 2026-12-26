@@ -35,12 +35,7 @@ export function OrderMap({ demo, state }: { demo: OrderDemo; state: OrderDemoSta
     }
   }
   if (riderPlace) {
-    const picture = (
-      <span className="grid size-14 place-items-center rounded-full border-4 border-white bg-ink shadow-lg">
-        <ScooterIcon />
-      </span>
-    );
-    pins.push({ id: 'rider', place: riderPlace, picture });
+    pins.push({ id: 'rider', place: riderPlace, picture: <RiderPin /> });
   }
 
   // The camera comes closer as the rider comes closer. It moves only when a new position arrives. The rider is then
@@ -53,16 +48,24 @@ export function OrderMap({ demo, state }: { demo: OrderDemo; state: OrderDemoSta
     return [restaurant.place, home.place];
   }, [reported?.lat, reported?.lng, hasFood, isRidingToRestaurant, isSearching]);
 
-  return <LiveMap route={route} pins={pins} focus={focus} sketch={<RoadSketch route={route} pins={pins} />} />;
+  return <LiveMap isBehindCard credits="Roads: OSRM" route={route} pins={pins} focus={focus} sketch={<RoadSketch route={route} pins={pins} />} />;
 }
 
-function PlacePin({ kind, label }: { kind: 'restaurant' | 'home'; label: string }) {
+export function PlacePin({ kind, label }: { kind: 'restaurant' | 'home'; label: string }) {
   return (
     <span className="relative grid justify-items-center">
       <span className={`grid size-11 place-items-center rounded-full border-3 border-white text-white shadow-md ${kind === 'home' ? 'bg-ink' : 'bg-tomato'}`}>
         {kind === 'home' ? <HomeIcon /> : <PotIcon />}
       </span>
       <b className="absolute top-12 rounded-full bg-white px-2.5 text-sm whitespace-nowrap">{label}</b>
+    </span>
+  );
+}
+
+export function RiderPin() {
+  return (
+    <span className="grid size-14 place-items-center rounded-full border-4 border-white bg-ink shadow-lg">
+      <ScooterIcon />
     </span>
   );
 }

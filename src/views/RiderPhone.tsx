@@ -38,7 +38,7 @@ function OfferCard({ demo, offer }: { demo: OrderDemo; offer: Offer }) {
 
 const COUNTDOWN_STEP_MS = 250;
 
-function Countdown({ seenAt }: { seenAt: number }) {
+export function Countdown({ seenAt }: { seenAt: number }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), COUNTDOWN_STEP_MS);

@@ -47,7 +47,7 @@ export function CustomerCard({ demo, state, isOpen, onLeave }: Props) {
   );
 }
 
-function ArrivalTime({ eta }: { eta: NonNullable<OrderUpdate['eta']> }) {
+export function ArrivalTime({ eta }: { eta: NonNullable<OrderUpdate['eta']> }) {
   const arrival = new Date(Date.now() + eta.seconds * 1000);
   const source = {
     rough: 'A first guess, until a rider accepts',
