@@ -1,4 +1,5 @@
 import type { Place } from '../demo/cities.ts';
+import { readSaved, save } from '../saved.ts';
 import { createStore } from '../store.ts';
 import { waitUntilAwake } from './actors.ts';
 import { type Actor, type Answer, callApi, NEVER_STOP } from './client.ts';
@@ -17,24 +18,11 @@ const STORAGE_KEY = 'tomato-live-account';
 
 // Who is logged in. Every browser tab has its own login, so one person can be the customer in one tab and
 // the rider in the next. A reload does not log anyone out, closing the tab does.
-export const accountStore = createStore<{ account: Account | null }>({ account: readSavedAccount() });
-
-function readSavedAccount(): Account | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as Account | null;
-  } catch {
-    return null; // the browser blocks storage, or someone changed the saved text
-  }
-}
+export const accountStore = createStore<{ account: Account | null }>({ account: readSaved<Account>(STORAGE_KEY) });
 
 function setAccount(account: Account | null): void {
   accountStore.set({ account });
-  try {
-    if (account) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(account));
-    else sessionStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Without storage, the login lasts until the next reload.
-  }
+  save(STORAGE_KEY, account);
 }
 
 export function logOut(): void {

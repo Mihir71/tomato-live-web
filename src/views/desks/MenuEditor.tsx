@@ -22,6 +22,7 @@ type Props = { account: Account; menu: MenuItem[]; onSaved: (restaurant: Restaur
 
 export function MenuEditor({ account, menu, onSaved }: Props) {
   const [lines, setLines] = useState(() => (menu.length > 0 ? menu.map(newLine) : [newLine()]));
+  const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -34,7 +35,9 @@ export function MenuEditor({ account, menu, onSaved }: Props) {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    setIsSaving(true);
     const answer = await saveMenu(account, lines.map(({ name, price }) => ({ name, price: Number(price) })));
+    setIsSaving(false);
     setMessage(answer.ok ? 'Saved. Customers see this menu now.' : null);
     if (answer.ok) setProblem(null);
     else setProblem(answer.code === 'VALIDATION_ERROR' ? `Every dish needs its own name and a price up to ${rupees(MAX_PRICE)}.` : `${answer.message}.`);
@@ -43,6 +46,8 @@ export function MenuEditor({ account, menu, onSaved }: Props) {
 
   return (
     <form className="mt-11 max-w-2xl rounded-4xl bg-white p-5.5 text-ink lg:p-8" onSubmit={save}>
+      {/* No changes while saving, or "Saved" would also seem to be about them. */}
+      <fieldset className="min-w-0" disabled={isSaving}>
       <h2 className="text-2xl">Menu</h2>
       <ul className="mt-4 grid gap-3">
         {lines.map(({ key, name, price }, index) => (
@@ -78,6 +83,7 @@ export function MenuEditor({ account, menu, onSaved }: Props) {
         <button type="submit" className="min-h-11 rounded-full bg-tomato px-6 font-bold text-white hover:bg-tomato-deep">Save menu</button>
         <span role="status" className="text-leaf">{message}</span>
       </div>
+      </fieldset>
     </form>
   );
 }

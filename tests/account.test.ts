@@ -92,7 +92,7 @@ test('the pages of each role use the login of this tab', async () => {
     { method: 'PUT', path: '/api/restaurants/asha/menu', token, body: { menu: [{ name: 'Dosa', price: 90 }] } },
     { method: 'GET', path: '/api/orders', token },
     { method: 'POST', path: '/api/orders/order1/status', token, body: { status: 'CANCELLED' } },
-    { method: 'POST', path: '/api/admin/accounts/ravi/approve', token, body: {} },
+    { method: 'POST', path: '/api/admin/accounts/ravi/approve', token },
   ]);
 });
 

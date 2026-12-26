@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { listRestaurants, type OwnOrder, type Restaurant } from '../../api/market.ts';
+import { Problem } from '../Problem.tsx';
 import type { DeskProps } from './Desk.tsx';
 import { DeskTitle } from './DeskTitle.tsx';
 import { FollowOrder } from './FollowOrder.tsx';
@@ -22,8 +23,8 @@ const STATUS_WORDS: Record<OwnOrder['status'], string> = {
 export function CustomerDesk({ account, isActive }: DeskProps) {
   const [chosen, setChosen] = useState<Restaurant | null>(null);
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
-  const { orders, readOrders } = useOwnOrders(account, isActive);
-  const { data } = useLive(listRestaurants, READ_RESTAURANTS_EVERY_MS, isActive && !chosen);
+  const { orders, hasFailed: hasNoOrders, readOrders } = useOwnOrders(account, isActive);
+  const { data, hasFailed: hasNoRestaurants } = useLive(listRestaurants, READ_RESTAURANTS_EVERY_MS, isActive && !chosen);
   const restaurants = data?.restaurants ?? null;
 
   const openOrder = orders?.find(({ id }) => id === openOrderId);
@@ -54,7 +55,8 @@ export function CustomerDesk({ account, isActive }: DeskProps) {
         <DeskTitle note="These kitchens signed up here. To see every side of an order, open this page in more tabs and log in as the kitchen and as the rider.">
           Where do you want to eat?
         </DeskTitle>
-        {restaurants === null && <p className="text-haze">Reading the menus</p>}
+        <Problem>{hasNoRestaurants && 'The menus could not be read. Trying again.'}</Problem>
+        {restaurants === null && !hasNoRestaurants && <p className="text-haze">Reading the menus</p>}
         {restaurants?.length === 0 && <p className="text-lg">No kitchen has a menu yet.</p>}
         <ul className="grid gap-4 sm:grid-cols-2">
           {restaurants?.map((restaurant) => (
@@ -70,10 +72,11 @@ export function CustomerDesk({ account, isActive }: DeskProps) {
 
       <section>
         <h2 className="mb-6 text-2xl">Your orders</h2>
+        <Problem>{hasNoOrders && 'Your orders could not be read. Trying again.'}</Problem>
         {orders?.length === 0 && <p className="text-haze">Nothing ordered yet.</p>}
         <div className="grid gap-4">
           {orders?.map((order) => (
-            <OrderTicket key={order.id} order={order} status={STATUS_WORDS[order.status]}>
+            <OrderTicket key={order.id} order={order} status={order.status === 'PLACED' && !order.paid ? 'Not paid yet' : STATUS_WORDS[order.status]}>
               <SecondButton label="Open" onPress={() => setOpenOrderId(order.id)} />
             </OrderTicket>
           ))}

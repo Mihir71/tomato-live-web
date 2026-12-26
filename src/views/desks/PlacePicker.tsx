@@ -24,14 +24,14 @@ type Props = {
 
 // Chooses a place with a click on the map. The buttons work without a map and without a mouse.
 export function PlacePicker({ place, pins, onPick, hasCities = false, alsoVisible = NOWHERE_ELSE }: Props) {
-  // The camera moves only after a button. After a click on the map, the place is in view anyway.
-  const [centre, setCentre] = useState(place);
+  const [jumps, setJumps] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
-  const focus = useMemo(() => [...around(centre), ...alsoVisible], [centre, alsoVisible]);
+  // The camera moves only after a button or when the other places change, never after a click on the map.
+  const focus = useMemo(() => [...around(place), ...alsoVisible], [jumps, alsoVisible]);
 
   const jumpTo = (chosen: Place) => {
     setProblem(null);
-    setCentre({ ...chosen }); // a new object, so the map moves even if this is the same place again
+    setJumps((count) => count + 1);
     onPick(chosen);
   };
   const findOwnPosition = () => {

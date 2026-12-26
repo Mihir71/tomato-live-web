@@ -43,7 +43,7 @@ export function listWaitingAccounts(account: Account, signal: AbortSignal): Prom
 }
 
 export function approveAccount(account: Account, id: string): Promise<Answer<unknown>> {
-  return callAs(account, { method: 'POST', path: `/api/admin/accounts/${id}/approve`, body: {}, signal: NEVER_STOP });
+  return callAs(account, { method: 'POST', path: `/api/admin/accounts/${id}/approve`, signal: NEVER_STOP });
 }
 
 export function listLateOrders(account: Account, signal: AbortSignal): Promise<Answer<{ total: number; orders: LateOrder[] }>> {

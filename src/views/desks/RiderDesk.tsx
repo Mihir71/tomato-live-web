@@ -5,6 +5,7 @@ import { acceptOffer, listOffers, type NextStatus, sendPosition, setOrderStatus 
 import { CITIES, type Place } from '../../demo/cities.ts';
 import { createRoute, metresBetween, placeOnRoute } from '../../demo/route.ts';
 import type { MapPin } from '../../map/LiveMap.tsx';
+import { readSaved, save } from '../../saved.ts';
 import { PlacePin, RiderPin } from '../OrderMap.tsx';
 import { Countdown } from '../RiderPhone.tsx';
 import { ActionButton } from '../Workplace.tsx';
@@ -24,27 +25,11 @@ const RIDE_STEPS = 8;
 const RIDE_STEP_MS = 2_000;
 const ARRIVED_METRES = 50;
 
+// After a reload, a rider with food must not suddenly be in another city.
 const PLACE_KEY = 'tomato-live-rider-place';
 
-// After a reload, a rider with food must not suddenly be in another city.
-function readSavedPlace(): Place {
-  try {
-    return (JSON.parse(sessionStorage.getItem(PLACE_KEY) ?? 'null') as Place | null) ?? FIRST_PLACE;
-  } catch {
-    return FIRST_PLACE; // the browser blocks storage
-  }
-}
-
-function savePlace(place: Place): void {
-  try {
-    sessionStorage.setItem(PLACE_KEY, JSON.stringify(place));
-  } catch {
-    // Without storage, a reload starts at the first place again.
-  }
-}
-
 export function RiderDesk({ account, isActive }: DeskProps) {
-  const [place, setPlace] = useState(readSavedPlace);
+  const [place, setPlace] = useState(() => readSaved<Place>(PLACE_KEY) ?? FIRST_PLACE);
   const [wantsOrders, setWantsOrders] = useState(false);
   const [ride, setRide] = useState<Place[]>([]); // the places still ahead
   const isRiding = ride.length > 0;
@@ -70,7 +55,7 @@ export function RiderDesk({ account, isActive }: DeskProps) {
 
   const moveTo = async (next: Place) => {
     setPlace(next);
-    savePlace(next);
+    save(PLACE_KEY, next);
     if (isOnline) await sendPosition(account, next, NEVER_STOP);
   };
   const rideTo = (target: Place) => {

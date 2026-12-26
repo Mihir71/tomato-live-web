@@ -91,7 +91,10 @@ export function LiveMap({ route, pins, focus, sketch, credits, isBehindCard = fa
 
   useEffect(() => {
     if (!loaded || !onPick) return;
-    const clicks = loaded.map.on('click', ({ lngLat: { lat, lng } }) => onPick({ lat, lng }));
+    const clicks = loaded.map.on('click', ({ lngLat }) => {
+      const { lat, lng } = lngLat.wrap(); // zoomed far out, the map shows the world more than once
+      onPick({ lat, lng });
+    });
     return () => clicks.unsubscribe();
   }, [loaded, onPick]);
 

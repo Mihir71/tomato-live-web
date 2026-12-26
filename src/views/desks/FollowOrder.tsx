@@ -30,7 +30,7 @@ export function FollowOrder({ account, order, isActive, onChanged, onLeave }: Pr
   const [update, setUpdate] = useState<OrderUpdate | null>(null);
   const { problem, run } = useAction();
   const { restaurant } = order;
-  const status = update?.status ?? order.status;
+  const { status, rider_id } = update ?? order; // the live stream is newer than the list
   const isWaiting = status === 'PLACED';
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function FollowOrder({ account, order, isActive, onChanged, onLeave }: Pr
         className="relative z-10 -mt-6 rounded-t-3xl bg-white py-6 px-page lg:absolute lg:top-7 lg:left-[5vw] lg:mt-0 lg:w-100 lg:rounded-3xl lg:p-7 lg:shadow-2xl"
         aria-label="Your order"
       >
-        <h1 className="text-3xl" aria-live="polite">{describe(status, order.paid, update?.rider_id != null, restaurant.name ?? 'the kitchen')}</h1>
+        <h1 className="text-3xl" aria-live="polite">{describe(status, order.paid, rider_id !== null, restaurant.name ?? 'the kitchen')}</h1>
         {update?.eta && <ArrivalTime eta={update.eta} />}
         <Vine status={status} />
         <ul className="my-5 border-t-2 border-blush pt-3">
